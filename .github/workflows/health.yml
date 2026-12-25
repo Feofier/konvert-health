@@ -1,0 +1,29 @@
+name: Konvert availability
+
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/health.yml']
+  workflow_dispatch:
+  schedule:
+    - cron: '4,19,34,49 * * * *'
+
+permissions: {}
+
+jobs:
+  health:
+    name: Verify the public health endpoint
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Require HTTP 200 and a healthy response
+        shell: bash
+        run: |
+          set -euo pipefail
+          file="$RUNNER_TEMP/konvert-health.txt"
+          status=$(curl --silent --show-error --max-time 95 --connect-timeout 15 \
+            --header 'Cache-Control: no-cache' --output "$file" --write-out '%{http_code}' \
+            https://konvert-inbox.onrender.com/healthz)
+          echo "HTTP $status"
+          test "$status" = "200"
+          grep -qx 'ok' "$file"
