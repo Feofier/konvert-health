@@ -6,7 +6,7 @@ on:
     paths: ['.github/workflows/health.yml']
   workflow_dispatch:
   schedule:
-    - cron: '4,19,34,49 * * * *'
+    - cron: '4,14,24,34,44,54 * * * *'
 
 permissions: {}
 
@@ -22,6 +22,7 @@ jobs:
           set -euo pipefail
           file="$RUNNER_TEMP/konvert-health.txt"
           status=$(curl --silent --show-error --max-time 95 --connect-timeout 15 \
+            --user-agent 'Konvert-Availability/1.0' \
             --header 'Cache-Control: no-cache' --output "$file" --write-out '%{http_code}' \
             https://konvert-inbox.onrender.com/healthz)
           echo "HTTP $status"
